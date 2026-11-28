@@ -1,7 +1,7 @@
 
 import camelCase from '../src/camelCase.js';
 // Author: Anton Virtanen
-// npm test -- --runInBand tests/camelCase.test.js
+// npm test -- --runInBand tests/camelCase.human.test.js
 
 // Generic camel case cases
 

@@ -10,7 +10,9 @@
     "test:ai": "npm test -- --testPathPatterns=ai.test.js",
     "test:human:coverage": "npm run test:human -- --coverage --coverageDirectory=coverage/human",
     "test:ai:coverage": "npm run test:ai -- --coverage --coverageDirectory=coverage/ai",
-    "test:coverage": "npm test -- --coverage"
+    "test:coverage": "npm test -- --coverage",
+    "test:human:compare": "npm test -- tests/add.human.test.js tests/chunk.human.test.js --coverage --collectCoverageFrom=\"src/{add,chunk}.js\" --coverageDirectory=coverage/compare-human",
+    "test:ai:compare": "npm test -- tests/add.ai.test.js tests/chunk.ai.test.js --coverage --collectCoverageFrom=\"src/{add,chunk}.js\" --coverageDirectory=coverage/compare-ai"
   },
   "author": "",
   "license": "MIT",

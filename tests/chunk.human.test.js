@@ -1,7 +1,6 @@
-
 import chunk from '../src/chunk.js';
 // Author: Anton Virtanen
-// npm test -- --runInBand tests/chunk.test.js
+// npm test -- --runInBand tests/chunk.human.test.js
 
 
 //----- TESTS DEFINED IN PHASE 1

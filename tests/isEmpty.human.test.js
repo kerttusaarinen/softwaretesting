@@ -1,7 +1,8 @@
 
 import isEmpty from '../src/isEmpty.js';
+
 // Author: Anton Virtanen
-// npm test -- --runInBand tests/isEmpty.test.js
+// npm test -- --runInBand tests/isEmpty.human.test.js
 
 // Emptiness != falsy.
 describe('isEmpty.js - Basic values', () => {
@@ -111,4 +112,18 @@ describe('isEmpty.js - Object property rules', () => {
 
     expect(isEmpty(product)).toBe(true);
   });
+
+  test('an empty prototype object is empty', () => {
+    function Product() {}
+
+    expect(isEmpty(Product.prototype)).toBe(true);
+  });
+
+  test('a prototype object with enumerable properties is not empty', () => {
+    function Product() {}
+    Product.prototype.id = 'product-001';
+
+    expect(isEmpty(Product.prototype)).toBe(false);
+  });
+
 });

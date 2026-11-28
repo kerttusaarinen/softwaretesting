@@ -1,7 +1,7 @@
 
 import countBy from '../src/countBy.js';
 // Author: Anton Virtanen
-// npm test -- --runInBand tests/countBy.test.js
+// npm test -- --runInBand tests/countBy.human.test.js
 
 describe('countBy.js - Basic grouping', () => {
   test('counts products in repeated categories', () => {
