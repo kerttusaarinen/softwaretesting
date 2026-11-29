@@ -4,44 +4,31 @@ import filter from '../src/filter.js';
 // npm test -- --runInBand tests/filter.human.test.js
 
 describe('filter', () => {
-  test('filters elements matching predicate', () => {
-    const products = [
-      { name: 'Wireless Mouse', category: 'electronics', price: 29, inStock: true, range: 2.5, allergens: [] },
-      { name: 'Cotton T-Shirt', category: 'clothing', price: 19, inStock: true, range: 5.0, allergens: [] },
-      { name: 'Mechanical Keyboard', category: 'electronics', price: 89, inStock: false, range: 1.2, allergens: [] },
-      { name: 'Silver Ring', category: 'jewelry', price: 45, inStock: true, range: 3.0, allergens: ['nickel'] }
+  let products;
+
+  beforeEach(() => {
+    products = [
+      { name: 'Wireless Mouse', category: 'electronics', price: 29, inStock: true, range: 2.5, allergens: [], promoLabel: 'bestseller' },
+      { name: 'Cotton T-Shirt', category: 'clothing', price: 19, inStock: true, range: 5.0, allergens: [], promoLabel: '' },
+      { name: 'Mechanical Keyboard', category: 'electronics', price: 89, inStock: false, range: 1.2, allergens: [], promoLabel: '' },
+      { name: 'Silver Ring', category: 'jewelry', price: 45, inStock: true, range: 3.0, allergens: ['nickel'], promoLabel: '' }
     ];
+  });
+
+  test('filters elements matching predicate', () => {
     const result = filter(products, product => product.category === 'electronics');
 
-    expect(result).toEqual([
-      { name: 'Wireless Mouse', category: 'electronics', price: 29, inStock: true, range: 2.5, allergens: [] },
-      { name: 'Mechanical Keyboard', category: 'electronics', price: 89, inStock: false, range: 1.2, allergens: [] }
-    ]);
+    expect(result).toEqual([products[0], products[2]]);
   });
 
   test('all elements match predicate', () => {
     const maxPrice = 100;
-    const products = [
-      { name: 'Wireless Mouse', category: 'electronics', price: 29, inStock: true, range: 2.5, allergens: [] },
-      { name: 'Cotton T-Shirt', category: 'clothing', price: 19, inStock: true, range: 5.0, allergens: [] },
-      { name: 'Mechanical Keyboard', category: 'electronics', price: 89, inStock: false, range: 1.2, allergens: [] },
-      { name: 'Silver Ring', category: 'jewelry', price: 45, inStock: true, range: 3.0, allergens: ['nickel'] }
-    ];
     const result = filter(products, product => product.price <= maxPrice);
 
-    expect(result).toEqual([
-      { name: 'Wireless Mouse', category: 'electronics', price: 29, inStock: true, range: 2.5, allergens: [] },
-      { name: 'Cotton T-Shirt', category: 'clothing', price: 19, inStock: true, range: 5.0, allergens: [] },
-      { name: 'Mechanical Keyboard', category: 'electronics', price: 89, inStock: false, range: 1.2, allergens: [] },
-      { name: 'Silver Ring', category: 'jewelry', price: 45, inStock: true, range: 3.0, allergens: ['nickel'] }
-    ]);
+    expect(result).toEqual(products);
   });
 
   test('no elements match predicate', () => {
-    const products = [
-      { name: 'Wireless Mouse', category: 'electronics', price: 29, inStock: false, range: 4.5, allergens: [] },
-      { name: 'Silver Ring', category: 'jewelry', price: 45, inStock: false, range: 3.0, allergens: ['nickel'] }
-    ];
     const result = filter(products, product => product.inStock && product.range <= 1.0);
 
     expect(result).toEqual([]);
@@ -55,37 +42,19 @@ describe('filter', () => {
   });
 
   test('predicate can use index', () => {
-    const products = [
-      { name: 'Wireless Mouse', category: 'electronics', price: 29, inStock: true },
-      { name: 'Cotton T-Shirt', category: 'clothing', price: 19, inStock: true },
-      { name: 'Mechanical Keyboard', category: 'electronics', price: 89, inStock: false },
-      { name: 'Silver Ring', category: 'jewelry', price: 45, inStock: true }
-    ];
     const result = filter(products, (product, index) => index % 2 === 0);
 
-    expect(result).toEqual([
-      { name: 'Wireless Mouse', category: 'electronics', price: 29, inStock: true },
-      { name: 'Mechanical Keyboard', category: 'electronics', price: 89, inStock: false }
-    ]);
-  });
+    expect(result).toEqual([products[0], products[2]]);
+   });
 
-  test('returns a new array instance', () => {
-    const products = [
-      { name: 'Wireless Mouse', category: 'electronics', price: 29, inStock: true },
-      { name: 'Cotton T-Shirt', category: 'clothing', price: 19, inStock: true }
-    ];
+   test('returns a new array instance', () => {
+    const original = structuredClone(products);
     const result = filter(products, () => true);
 
     expect(result).not.toBe(products);
-    expect(result).toEqual([
-      { name: 'Wireless Mouse', category: 'electronics', price: 29, inStock: true },
-      { name: 'Cotton T-Shirt', category: 'clothing', price: 19, inStock: true }
-    ]);
-    expect(products).toEqual([
-      { name: 'Wireless Mouse', category: 'electronics', price: 29, inStock: true },
-      { name: 'Cotton T-Shirt', category: 'clothing', price: 19, inStock: true }
-    ]);
-  });
+    expect(result).toEqual(original);
+    expect(products).toEqual(original);
+   });
 
   test('handles null array', () => {
     const result = filter(null, product => product.inStock);
@@ -100,19 +69,13 @@ describe('filter', () => {
   });
 
   test('accepts truthy return values', () => {
-    const products = [
-      { name: 'Wireless Mouse', category: 'electronics', promoLabel: 'bestseller' },
-      { name: 'Cotton T-Shirt', category: 'clothing', promoLabel: '' }
-    ];
     const result = filter(products, ({ promoLabel }) => promoLabel);
 
-    expect(result).toEqual([
-      { name: 'Wireless Mouse', category: 'electronics', promoLabel: 'bestseller' }
-    ]);
+    expect(result).toEqual([products[0]]);
   });
 
   test('rejects falsy return values', () => {
-    const products = [
+    const items = [
       { name: 'Product 1', filterMatch: false },
       { name: 'Product 2', filterMatch: 0 },
       { name: 'Product 3', filterMatch: '' },
@@ -120,7 +83,7 @@ describe('filter', () => {
       { name: 'Product 5', filterMatch: undefined },
       { name: 'Product 6', filterMatch: 'matched' }
     ];
-    const result = filter(products, ({ filterMatch }) => filterMatch);
+    const result = filter(items, ({ filterMatch }) => filterMatch);
 
     expect(result).toEqual([{ name: 'Product 6', filterMatch: 'matched' }]);
   });
@@ -135,19 +98,13 @@ describe('filter', () => {
   test('filters array of objects by allergens and pickup range', () => {
     const restrictedAllergen = 'nickel';
     const maxPickupRange = 3.5;
-    const products = [
-      { name: 'Gold Bracelet', category: 'jewelry', range: 2.0, allergens: [] },
-      { name: 'Silver Ring', category: 'jewelry', range: 3.0, allergens: ['nickel'] },
-      { name: 'Steel Watch', category: 'jewelry', range: 8.0, allergens: [] }
-    ];
+
     const result = filter(
       products,
       product => !product.allergens.includes(restrictedAllergen) && product.range <= maxPickupRange
     );
 
-    expect(result).toEqual([
-      { name: 'Gold Bracelet', category: 'jewelry', range: 2.0, allergens: [] }
-    ]);
+    expect(result).toEqual([products[0], products[2]]);
   });
 
   test('handles mixed data types', () => {
@@ -169,8 +126,6 @@ describe('filter', () => {
     ];
     const result = filter(products, (product, index) => index === 0);
 
-    expect(result).toEqual([
-      { name: 'Wireless Mouse', category: 'electronics', price: 29, inStock: true }
-    ]);
+    eexpect(result).toEqual([products[0]]);
   });
 });
