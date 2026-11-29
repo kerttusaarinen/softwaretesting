@@ -1,7 +1,7 @@
 import isDate from '../src/isDate.js';
 
 // Author: Kerttu Saarinen
-// npm test -- --runInBand tests/isDate.test.js
+// npm test -- --runInBand tests/isDate.human.test.js
 
 describe('isDate', () => {
 
