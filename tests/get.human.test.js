@@ -71,6 +71,7 @@ describe('get', () => {
     expect(get(product, 'deliveryNote', 'Leave at door')).toBeNull();
   });
 
+
   test('does not mutate the source object', () => {
     const cart = { items: [{ name: 'Mouse', price: 29 }] };
     const snapshot = { items: [{ name: 'Mouse', price: 29 }] };
