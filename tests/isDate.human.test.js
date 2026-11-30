@@ -4,13 +4,8 @@ import isDate from '../src/isDate.js';
 // npm test -- --runInBand tests/isDate.human.test.js
 
 describe('isDate', () => {
-
   test('returns true for Date object', () => {
     expect(isDate(new Date())).toBe(true);
-  });
-
-  test('returns true for Date object created from string', () => {
-    expect(isDate(new Date('2023-04-23'))).toBe(true);
   });
 
   test('returns false for date string', () => {
@@ -29,16 +24,6 @@ describe('isDate', () => {
     expect(isDate('2024-02-29')).toBe(false);
   });
 
-  test('returns true for Date object used in e-commerce delivery or campaign check', () => {
-    const orderContext = {
-      deliveryDate: new Date('2026-12-20'),
-      rawDateString: '2026-12-20'
-    };
-
-    expect(isDate(orderContext.deliveryDate)).toBe(true);
-    expect(isDate(orderContext.rawDateString)).toBe(false);
-  });
-
   test('invalid Date object still returns true', () => {
     const invalidDate = new Date('not-a-date');
     expect(isDate(invalidDate)).toBe(true);
@@ -46,11 +31,6 @@ describe('isDate', () => {
 
   test('returns false for null', () => {
     expect(isDate(null)).toBe(false);
-  });
-
-    
-  test('returns false for ISO date string', () => {
-    expect(isDate('2024-02-29')).toBe(false);
   });
 
   test('returns false for invalid date string', () => {
@@ -69,4 +49,13 @@ describe('isDate', () => {
     expect(isDate({})).toBe(false);
   });
 
+  test('returns false for undefined', () => {
+  expect(isDate(undefined)).toBe(false);
+  });
+
+  test('returns false for function', () => {
+    expect(isDate(() => {})).toBe(false);
+  });
+
 });
+

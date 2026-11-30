@@ -23,6 +23,7 @@ describe('clamp', () => {
   test('handles values equal to lower and upper bounds', () => {
     expect(clamp(-5, -5, 5)).toBe(-5);
     expect(clamp(5, -5, 5)).toBe(5);
+    
   });
 
   test('coerces numeric strings to numbers', () => {
@@ -38,4 +39,17 @@ describe('clamp', () => {
   test('returns NaN when number is NaN', () => {
     expect(clamp(NaN, -5, 5)).toBeNaN();
   });
+
+  test('defaults both bounds to zero when both are NaN', () => {
+    expect(clamp(5, NaN, NaN)).toBe(0);
+  });
+  
+  test('handles equal lower and upper bounds', () => {
+    expect(clamp(100, 5, 5)).toBe(5);
+  });
+
+  test('handles reversed bounds', () => {
+    expect(clamp(5, 10, 0)).toBe(10);
+  });
+
 });

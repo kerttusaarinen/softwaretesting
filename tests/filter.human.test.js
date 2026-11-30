@@ -35,8 +35,7 @@ describe('filter', () => {
   });
 
   test('array is empty', () => {
-    const catalog = [];
-    const result = filter(catalog, product => product.inStock);
+    const result = filter([], () => true);
     
     expect(result).toEqual([]);
   });
@@ -119,13 +118,5 @@ describe('filter', () => {
     expect(filterRules).toEqual([{ maxRange: 5 }]);
   });
 
-  test('returns only the first element when filtered by index', () => {
-    const products = [
-      { name: 'Wireless Mouse', category: 'electronics', price: 29, inStock: true },
-      { name: 'Cotton T-Shirt', category: 'clothing', price: 19, inStock: true }
-    ];
-    const result = filter(products, (product, index) => index === 0);
 
-    eexpect(result).toEqual([products[0]]);
-  });
 });

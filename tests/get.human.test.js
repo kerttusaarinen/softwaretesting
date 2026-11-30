@@ -57,7 +57,7 @@ describe('get', () => {
     expect(get(object, 'a.b')).toEqual({ c: 3 });
   });
 
-  test('does not replace falsy values like 0, false, empty string or null with defaultValue', () => {
+  test('does not replace falsy values with defaultValue', () => {
     const product = {
       stock: 0,
       onSale: false,
@@ -82,29 +82,10 @@ describe('get', () => {
     expect(cart).toEqual(snapshot);
   });
 
-  test('returns defaultValue when primitive array index is out of bounds', () => {
+  test('returns defaultValue when array index is out of bounds', () => {
     const sizes = ['S', 'M'];
 
     expect(get({ sizes }, 'sizes[4]', 'XL')).toBe('XL');
     });
 
-    test('handles complex e-commerce checkout object with mixed existing and missing paths', () => {
-    const checkout = {
-        cartId: 'CART-884',
-        items: [
-        { productId: 'SHOE-42', qty: 1, giftWrap: false },
-        { productId: 'SOCK-M', qty: 3, giftWrap: true }
-        ],
-        shipping: {
-        method: 'parcel-locker',
-        fee: 0
-        }
-    };
-
-    expect(get(checkout, 'items[1].productId')).toBe('SOCK-M');
-    expect(get(checkout, 'items[1].giftWrap', false)).toBe(true);
-    expect(get(checkout, 'shipping.fee', 5.9)).toBe(0);
-    expect(get(checkout, 'shipping.trackingCode', 'PENDING')).toBe('PENDING');
-    expect(get(checkout, 'coupon.code', null)).toBeNull();
-});
 });

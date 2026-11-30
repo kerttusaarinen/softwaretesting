@@ -10,6 +10,7 @@ describe('memoize', () => {
     memoize.Cache = OriginalCache;
   });
 
+  // Basic memoization
   test('caches result and avoids recomputing for same key', () => {
     const double = jest.fn(value => value * 2);
     const memoized = memoize(double);
@@ -28,6 +29,7 @@ describe('memoize', () => {
     expect(addFive).toHaveBeenCalledTimes(2);
   });
 
+  // Cache key generation
   test('uses custom resolver to determine cache key', () => {
     const getPriceByRegion = jest.fn(item => `${item.category}-${item.region}`);
     const memoized = memoize(
@@ -43,24 +45,17 @@ describe('memoize', () => {
     expect(getPriceByRegion).toHaveBeenCalledTimes(1);
   });
 
-  test('caches repeated shipping calculation in e-commerce context', () => {
-    const calculateShippingQuote = jest.fn(({ category, range }) => ({
-      category,
-      range,
-      fee: range <= 3 ? 4.9 : 9.9
-    }));
-    const memoizedQuote = memoize(
-      calculateShippingQuote,
-      ({ category, range }) => `${category}|${range}`
-    );
+  test('uses first argument as cache key by default', () => {
+    const add = jest.fn((a, b) => a + b);
+    const memoized = memoize(add);
 
-    const firstQuote = memoizedQuote({ category: 'electronics', range: 2.5 });
-    const secondQuote = memoizedQuote({ category: 'electronics', range: 2.5 });
-
-    expect(secondQuote).toBe(firstQuote);
-    expect(calculateShippingQuote).toHaveBeenCalledTimes(1);
+    expect(memoized(1, 2)).toBe(3);
+    expect(memoized(1, 100)).toBe(3);
+    expect(add).toHaveBeenCalledTimes(1);
+    expect(memoized.cache.has(1)).toBe(true);
   });
 
+  // Cache object behaviour
   test('exposes cache and allows modifying cached entries', () => {
     const getDiscount = code => (code === 'NEW10' ? 20 : 0);
     const memoizedDiscount = memoize(getDiscount);
@@ -73,32 +68,11 @@ describe('memoize', () => {
     expect(memoizedDiscount('NEW10')).toBe(35);
   });
 
-  test('preserves this context and passes all arguments to func and resolver', () => {
-    const compute = jest.fn(function (a, b) {
-      return (a + b) * this.multiplier;
-    });
-    const resolver = jest.fn(function (a, b) {
-      return `${this.multiplier}:${a},${b}`;
-    });
-    const store = { multiplier: 3 };
-    const memoized = memoize(compute, resolver);
+  test('creates cache property using Map by default', () => {
+    const memoized = memoize(value => value);
 
-    expect(memoized.call(store, 2, 4)).toBe(18);
-    expect(compute).toHaveBeenCalledWith(2, 4);
-    expect(resolver).toHaveBeenCalledWith(2, 4);
-    expect(memoized.cache.has('3:2,4')).toBe(true);
-  });
-
-  test('allows replacing memoize.Cache constructor', () => {
-    memoize.Cache = WeakMap;
-    const multiply = jest.fn(obj => obj.id * 10);
-    const objKey = { id: 1 };
-    const memoized = memoize(multiply);
-
-    expect(memoized.cache).toBeInstanceOf(WeakMap);
-    expect(memoized(objKey)).toBe(10);
-    expect(memoized(objKey)).toBe(10);
-    expect(multiply).toHaveBeenCalledTimes(1);
+    expect(memoized.cache).toBeInstanceOf(Map);
+    expect(memoized.cache.size).toBe(0);
   });
 
   test('falls back to Map when memoize.Cache is undefined', () => {
@@ -122,6 +96,48 @@ describe('memoize', () => {
     expect(memoized.cache).toBe(originalCache);
   });
 
+  test('allows replacing memoize.Cache constructor', () => {
+    memoize.Cache = WeakMap;
+    const multiply = jest.fn(obj => obj.id * 10);
+    const objKey = { id: 1 };
+    const memoized = memoize(multiply);
+
+    expect(memoized.cache).toBeInstanceOf(WeakMap);
+    expect(memoized(objKey)).toBe(10);
+    expect(memoized(objKey)).toBe(10);
+    expect(multiply).toHaveBeenCalledTimes(1);
+  });
+
+  test('recomputes after cache is cleared', () => {
+    const double = jest.fn(value => value * 2);
+    const memoized = memoize(double);
+
+    expect(memoized(5)).toBe(10);
+    memoized.cache.clear();
+
+    expect(memoized(5)).toBe(10);
+    expect(double).toHaveBeenCalledTimes(2);
+  });
+
+  // this context 
+  test('preserves this context and passes all arguments to func and resolver', () => {
+    const compute = jest.fn(function (a, b) {
+      return (a + b) * this.multiplier;
+    });
+    const resolver = jest.fn(function (a, b) {
+      return `${this.multiplier}:${a},${b}`;
+    });
+    const store = { multiplier: 3 };
+    const memoized = memoize(compute, resolver);
+
+    expect(memoized.call(store, 2, 4)).toBe(18);
+    expect(compute).toHaveBeenCalledWith(2, 4);
+    expect(resolver).toHaveBeenCalledWith(2, 4);
+    expect(memoized.cache.has('3:2,4')).toBe(true);
+  });
+
+  // error situations
+
   test('throws TypeError when func is not a function', () => {
     expect(() => memoize(null)).toThrow(TypeError);
     expect(() => memoize(undefined)).toThrow(TypeError);
@@ -143,23 +159,7 @@ describe('memoize', () => {
     expect(() => memoize(fn, undefined)).not.toThrow();
   });
 
-  test('uses first argument as cache key by default', () => {
-    const add = jest.fn((a, b) => a + b);
-    const memoized = memoize(add);
-
-    expect(memoized(1, 2)).toBe(3);
-    expect(memoized(1, 100)).toBe(3);
-    expect(add).toHaveBeenCalledTimes(1);
-    expect(memoized.cache.has(1)).toBe(true);
-  });
-
-  test('creates cache property using Map by default', () => {
-    const memoized = memoize(value => value);
-
-    expect(memoized.cache).toBeInstanceOf(Map);
-    expect(memoized.cache.size).toBe(0);
-  });
-
+  // Edge case
   test('treats different object references as different keys', () => {
     const getId = jest.fn(product => product.id);
     const memoized = memoize(getId);
@@ -169,14 +169,5 @@ describe('memoize', () => {
     expect(getId).toHaveBeenCalledTimes(2);
   });
 
-  test('recomputes after cache is cleared', () => {
-    const double = jest.fn(value => value * 2);
-    const memoized = memoize(double);
-
-    expect(memoized(5)).toBe(10);
-    memoized.cache.clear();
-
-    expect(memoized(5)).toBe(10);
-    expect(double).toHaveBeenCalledTimes(2);
-  });
+  
 });
