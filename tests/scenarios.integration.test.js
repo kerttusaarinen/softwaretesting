@@ -70,7 +70,7 @@ describe('Scenario 3: producer adds a new product', () => {
         category: 'shoes', price: 99,
         stock: 499,
         allergens: [],
-        launchDate: new Date(2026-12-21)};
+        launchDate: new Date('2026-12-21')};
         
     const normalizeCategory = camelCase(newProduct.category);
     const validatedStock = clamp(newProduct.stock, 1, 1000);
