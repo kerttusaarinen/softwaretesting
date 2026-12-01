@@ -64,6 +64,7 @@ describe('chunk.js - Phase 1 planned tests (CH-01 to CH-07)', () => {
 
 //----- ADDITIONAL TESTS
 describe('chunk.js - Additional tests', () => {
+  const items = ['a', 'b', 'c'];
   test('defaults to size 1', () => {
     expect(chunk(['a', 'b', 'c']))
       .toEqual([['a'], ['b'], ['c']]);
