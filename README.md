@@ -19,6 +19,7 @@ We provide human-made and AI-made tests, both of which can be run individually a
 | `npm test -- tests/chunk.human.test.js` | Individual test file, in this case chunk.human.test.js |
 | `npm run test:human:compare` | Coverage of human-made tests for add and chunk functions only |
 | `npm run test:ai:compare` | Coverage of AI-made tests for add and chunk functions only |
+| `npm test -- --runInBand tests ` | Runs all tests in tests folder one at a time in a single process |
 
 ### Test coverage report
 
